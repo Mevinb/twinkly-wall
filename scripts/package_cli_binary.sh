@@ -16,13 +16,22 @@ trap 'rm -rf "$stage"' EXIT
 
 mkdir -p "$stage/examples"
 cp dist/twinkly-cli LICENSE "$stage/"
+cp -R build/twinkly-cli/third-party-notices "$stage/"
+if [[ -z "$(ls -A "$stage/third-party-notices")" ]]; then
+  echo 'No third-party notices were collected for the CLI archive.' >&2
+  exit 1
+fi
 cp config/cards.example.yaml config/settings.example.yaml "$stage/examples/"
 if [[ "$platform" == darwin-arm64 ]]; then
   mkdir "$stage/checks"
   cp scripts/smoke_binary.py "$stage/checks/"
 fi
-tar -czf "dist/$archive" -C "$stage" .
+# Keep macOS extended attributes out of the portable archive.
+COPYFILE_DISABLE=1 tar -czf "dist/$archive" -C "$stage" .
 tar -xOzf "dist/$archive" ./LICENSE | cmp LICENSE -
+mkdir "$stage/archive-check"
+tar -xzf "dist/$archive" -C "$stage/archive-check" ./third-party-notices
+diff -r "$stage/third-party-notices" "$stage/archive-check/third-party-notices"
 (
   cd dist
   if [[ "$platform" == darwin-arm64 ]]; then
