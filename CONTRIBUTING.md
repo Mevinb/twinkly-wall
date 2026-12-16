@@ -101,14 +101,27 @@ Reply to feedback and resolve review conversations after addressing them.
 The [Security workflow](.github/workflows/security.yml) reports
 **Dependency review**, **CodeQL (python)**, and **CodeQL (actions)** on PRs.
 These jobs run for documentation changes too. They run independently of the
-binary build scope. CodeQL also runs on `main` and weekly. If a security job
+binary build scope. All three are required for merge alongside **Required CI**.
+CodeQL also runs on `main` and weekly. If a security job
 fails, open it in the PR's **Checks** tab to see whether dependency review
 reported a vulnerable dependency or CodeQL could not complete its analysis.
 Check the new commit's results after addressing the finding or run failure.
-[Issue #109](https://github.com/peterbb148/twinkly-wall/issues/109) tracks
-verification and adding them to the required merge checks. The
-[external fork trial](https://github.com/peterbb148/twinkly-wall/issues/100)
-tracks validation of the contributor path.
+[Issue #109](https://github.com/peterbb148/twinkly-wall/issues/109) records
+the security check rollout and verification.
+
+## Fork workflow verification
+
+This single-owner repository verifies the contribution workflow using GitHub’s
+configured approval policy, hosted pull-request runs, and a replay of fork
+events against the workflow rules. The replay covers both draft and ready PRs.
+For a cross-repository PR, **Dependency review** stays enabled and the job
+that prunes old binary artifacts is excluded. **Required CI** still checks
+the applicable build and test results.
+
+GitHub may hold a first-time contributor’s hosted run for maintainer approval.
+The verification record tracks which checks were replayed and which ran on
+GitHub. See [issue #100](https://github.com/peterbb148/twinkly-wall/issues/100)
+for the run links and coverage of the owner and contributor paths.
 
 ## Dependency maintenance
 
